@@ -1,0 +1,24 @@
+[package]
+name = "linpods-core"
+version = "0.1.0"
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+aes = "0.8.4"
+anyhow = "1.0.105"
+bluer = { version = "0.17.4", features = ["bluetoothd", "l2cap"] }
+futures = "0.3.34"
+serde = { version = "1.0.229", features = ["derive"] }
+tokio = { version = "1.54.1", features = ["rt-multi-thread", "macros", "sync", "time"] }
+
+[dev-dependencies]
+serde_json = "1.0.154"
+
+# Tests live in the library; no doctests, no tests in the probe binary.
+[lib]
+doctest = false
+
+[[bin]]
+name = "aap-probe"
+test = false

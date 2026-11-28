@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name={{name}}
+Exec={{exec}}
+Icon={{icon}}
+NoDisplay=true
+Comment=Use io.github.driftdev.linpods.desktop: the desktop portal needs the app id as the file name.

@@ -1,0 +1,84 @@
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+env:
+  CARGO_TERM_COLOR: never
+
+jobs:
+  deb-appimage:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: dtolnay/rust-toolchain@stable
+      - name: System packages
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libayatana-appindicator3-dev librsvg2-dev \
+            libgstreamer1.0-dev libgstreamer-plugins-base1.0-dev libpipewire-0.3-dev libdbus-1-dev \
+            libclang-dev meson ninja-build pkg-config patchelf file libssl-dev
+      - name: Models
+        run: |
+          XDG_DATA_HOME=$PWD/.xdg bash scripts/fetch-models.sh
+          mv .xdg/linpods/models models-bundle
+      - name: UI
+        run: cd ui && npm ci && npm run build
+      - name: Bundle
+        env:
+          APPIMAGE_EXTRACT_AND_RUN: 1
+        run: cd src-tauri && npx --yes @tauri-apps/cli@2.12.4 build --bundles deb,appimage
+      - uses: actions/upload-artifact@v4
+        with:
+          name: deb-appimage
+          path: |
+            target/release/bundle/deb/*.deb
+            target/release/bundle/appimage/*.AppImage
+
+  rpm:
+    runs-on: ubuntu-24.04
+    container: fedora:44
+    steps:
+      - name: System packages
+        run: |
+          dnf install -y git rust cargo gcc gcc-c++ nodejs npm webkit2gtk4.1-devel libappindicator-gtk3-devel \
+            librsvg2-devel gstreamer1-devel gstreamer1-plugins-base-devel pipewire-devel dbus-devel clang-devel \
+            meson ninja-build pkgconf-pkg-config openssl-devel rpm-build curl file
+      - uses: actions/checkout@v4
+      - name: Models
+        run: |
+          XDG_DATA_HOME=$PWD/.xdg bash scripts/fetch-models.sh
+          mv .xdg/linpods/models models-bundle
+      - name: UI
+        run: cd ui && npm ci && npm run build
+      - name: Bundle
+        run: cd src-tauri && npx --yes @tauri-apps/cli@2.12.4 build --bundles rpm
+      - uses: actions/upload-artifact@v4
+        with:
+          name: rpm
+          path: target/release/bundle/rpm/*.rpm
+
+  release:
+    needs: [deb-appimage, rpm]
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          find dist -type f \( -name '*.deb' -o -name '*.rpm' -o -name '*.AppImage' \) -exec mv {} . \;
+          sha256sum *.deb *.rpm *.AppImage > SHA256SUMS
+          gh release create "$GITHUB_REF_NAME" *.deb *.rpm *.AppImage SHA256SUMS \
+            --title "linpods ${GITHUB_REF_NAME#v}" --notes-file .github/release-notes.md --prerelease

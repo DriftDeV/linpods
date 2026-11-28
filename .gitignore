@@ -1,0 +1,8 @@
+/target
+node_modules/
+/ui/dist
+/models-bundle
+/PLAN.md
+/gates
+/GATES.md
+/src-tauri/gen

@@ -1,0 +1,13 @@
+[Desktop Entry]
+Type=Application
+Name=linpods
+GenericName=AirPods manager
+Comment=Battery, noise control and microphone for AirPods
+Exec=linpods
+Icon=io.github.driftdev.linpods
+Terminal=false
+Categories=AudioVideo;Audio;
+Keywords=AirPods;Bluetooth;headphones;battery;noise;
+StartupNotify=false
+SingleMainWindow=true
+X-GNOME-UsesNotifications=true

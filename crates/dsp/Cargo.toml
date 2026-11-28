@@ -1,0 +1,21 @@
+[package]
+name = "linpods-dsp"
+version = "0.1.0"
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+anyhow = "1"
+realfft = "3.5"
+# RNNoise port: voice probability for the Apple-inspired leveller (WPods uses rnnoise.dll).
+nnnoiseless = { version = "0.5", default-features = false }
+# ONNX Runtime CPU, statically linked from pyke's prebuilt binaries (no system library).
+ort = { version = "=2.0.0-rc.15", default-features = false, features = ["std", "download-binaries", "tls-native", "api-20"] }
+# DeepFilterNet 3 (libDF v0.5.6, the source WPods builds into deepfilter.dll).
+deep_filter = { git = "https://github.com/Rikorose/DeepFilterNet", rev = "978576aa8400552a4ce9730838c635aa30db5e61", default-features = false, features = ["tract"] }
+ndarray = "0.15"
+# WebRTC AudioProcessing 2.x built from the bundled source (meson + ninja), no system headers needed.
+webrtc-audio-processing = { version = "2.1", features = ["bundled"] }
+# NSNet2 streaming graph surgery on the ONNX protobuf (tract-onnx's generated types; already built for deep_filter).
+tract-onnx = "0.19"
+prost = "0.11"
