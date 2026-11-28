@@ -39,6 +39,15 @@ sudo dnf install ./linpods-0.1.0-1.x86_64.rpm
 sudo apt install ./linpods_0.1.0_amd64.deb
 ```
 
+**Arch Linux**: the AUR package is pending (AUR registrations are paused). Until then, build the same
+PKGBUILD from this repository:
+
+```bash
+git clone https://github.com/DriftDeV/linpods.git
+cd linpods/packaging/aur/linpods
+makepkg -si
+```
+
 **Other distributions (AppImage)**: needs PipeWire, BlueZ and GStreamer with the libav plugin from your
 distribution. Global hotkeys on Wayland need the desktop file installed, which AppImage does not do.
 

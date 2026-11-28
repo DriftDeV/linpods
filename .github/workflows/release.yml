@@ -36,7 +36,8 @@ jobs:
       - name: Bundle
         env:
           APPIMAGE_EXTRACT_AND_RUN: 1
-        run: cd src-tauri && npx --yes @tauri-apps/cli@2.12.4 build --bundles deb,appimage
+          NO_STRIP: true
+        run: cd src-tauri && npx --yes @tauri-apps/cli@2.12.4 build --verbose --bundles deb,appimage
       - uses: actions/upload-artifact@v4
         with:
           name: deb-appimage

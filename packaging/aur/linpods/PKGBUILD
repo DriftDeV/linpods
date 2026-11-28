@@ -7,12 +7,13 @@ arch=('x86_64')
 url="https://github.com/DriftDeV/linpods"
 license=('GPL-3.0-only')
 depends=('webkit2gtk-4.1' 'gtk3' 'libayatana-appindicator' 'gstreamer' 'gst-plugins-base' 'gst-plugins-good'
-         'gst-libav' 'gst-plugin-pipewire' 'pipewire' 'wireplumber' 'bluez' 'dbus')
+         'gst-libav' 'gst-plugin-pipewire' 'pipewire' 'libpipewire' 'wireplumber' 'bluez' 'dbus' 'abseil-cpp'
+         'gst-plugins-base-libs' 'glib2' 'libsoup3' 'gdk-pixbuf2' 'cairo' 'hicolor-icon-theme')
 makedepends=('rustup' 'clang' 'git' 'meson' 'ninja' 'nodejs' 'npm' 'curl')
-conflicts=('linpods-bin')
 options=('!lto')
 source=("$pkgname-$pkgver.tar.gz::$url/archive/refs/tags/v$pkgver.tar.gz")
-sha256sums=('c340c84701f3e00aecd3ed8f38d0055b854e1e3dae9731eb6b0c0da534025bb8')
+# The tag tarball contains this file, so the repo copy cannot pin its own hash: run updpkgsums before publishing to AUR.
+sha256sums=('SKIP')
 
 prepare() {
   cd "$pkgname-$pkgver"
