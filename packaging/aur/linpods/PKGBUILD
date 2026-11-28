@@ -1,0 +1,45 @@
+# Maintainer: DriftDeV <DriftDeV at users dot noreply dot github dot com>
+pkgname=linpods
+pkgver=0.1.0
+pkgrel=1
+pkgdesc="AirPods features on Linux: battery, noise control and the stereo AirPods mic (port of WPods)"
+arch=('x86_64')
+url="https://github.com/DriftDeV/linpods"
+license=('GPL-3.0-only')
+depends=('webkit2gtk-4.1' 'gtk3' 'libayatana-appindicator' 'gstreamer' 'gst-plugins-base' 'gst-plugins-good'
+         'gst-libav' 'gst-plugin-pipewire' 'pipewire' 'wireplumber' 'bluez' 'dbus')
+makedepends=('rustup' 'clang' 'git' 'meson' 'ninja' 'nodejs' 'npm' 'curl')
+conflicts=('linpods-bin')
+options=('!lto')
+source=("$pkgname-$pkgver.tar.gz::$url/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('c340c84701f3e00aecd3ed8f38d0055b854e1e3dae9731eb6b0c0da534025bb8')
+
+prepare() {
+  cd "$pkgname-$pkgver"
+  export RUSTUP_TOOLCHAIN=stable
+  # webrtc-audio-processing-sys renames symbols with rust-objcopy from llvm-tools.
+  rustup toolchain install stable --profile minimal --component llvm-tools
+  cargo fetch --locked --target "$(rustc -vV | sed -n 's/host: //p')"
+  cd ui && npm ci
+}
+
+build() {
+  cd "$pkgname-$pkgver"
+  export RUSTUP_TOOLCHAIN=stable CARGO_TARGET_DIR=target
+  (cd ui && npm run build)
+  XDG_DATA_HOME="$srcdir/xdg" bash scripts/fetch-models.sh
+  rm -rf models-bundle && cp -r "$srcdir/xdg/linpods/models" models-bundle  # tauri.conf.json resources
+  # ONNX Runtime is downloaded by the ort crate's build script and linked statically.
+  cargo build --frozen --release -p linpods --features tauri/custom-protocol
+}
+
+package() {
+  cd "$pkgname-$pkgver"
+  install -Dm755 target/release/linpods "$pkgdir/usr/bin/linpods"
+  install -dm755 "$pkgdir/usr/lib/linpods/models"
+  install -m644 "$srcdir"/xdg/linpods/models/* "$pkgdir/usr/lib/linpods/models/"
+  install -Dm644 packaging/io.github.driftdev.linpods.desktop -t "$pkgdir/usr/share/applications"
+  install -Dm644 packaging/io.github.driftdev.linpods.svg -t "$pkgdir/usr/share/icons/hicolor/scalable/apps"
+  install -Dm644 contrib/wireplumber/51-linpods.conf -t "$pkgdir/usr/share/linpods"
+  install -Dm644 THIRD-PARTY-NOTICES.txt -t "$pkgdir/usr/share/licenses/$pkgname"
+}

@@ -19,6 +19,8 @@ jobs:
         with:
           node-version: 22
       - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: llvm-tools
       - name: System packages
         run: |
           sudo apt-get update
@@ -48,9 +50,11 @@ jobs:
     steps:
       - name: System packages
         run: |
-          dnf install -y git rust cargo gcc gcc-c++ nodejs npm webkit2gtk4.1-devel libappindicator-gtk3-devel \
+          dnf install -y git rustup gcc gcc-c++ nodejs npm webkit2gtk4.1-devel libappindicator-gtk3-devel \
             librsvg2-devel gstreamer1-devel gstreamer1-plugins-base-devel pipewire-devel dbus-devel clang-devel \
             meson ninja-build pkgconf-pkg-config openssl-devel rpm-build curl file
+          rustup-init -y --profile minimal --component llvm-tools
+          echo "$HOME/.cargo/bin" >> "$GITHUB_PATH"
       - uses: actions/checkout@v4
       - name: Models
         run: |
